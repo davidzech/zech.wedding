@@ -1,0 +1,16 @@
+{{define "content"}}
+<div class="date-place">
+  <div><div>June 5, 2027<br>5:00 PM</div></div>
+  <div><div>Walnut Grove<br>CA</div></div>
+</div>
+<a class="button" href="/rsvp">RSVP</a>
+<div class="venue">
+  <p>Grand Island Mansion</p>
+  <p>{{template "map-link"}}</p>
+  <p class="attire">Attire: Formal</p>
+</div>
+<script>
+  // The Schedule used to live at /#schedule.
+  if (location.hash === '#schedule') location.replace('/schedule');
+</script>
+{{end}}
