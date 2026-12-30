@@ -1,0 +1,18 @@
+# Live reload: run `air`, then browse http://localhost:8090
+root = "."
+tmp_dir = "tmp"
+
+[build]
+cmd = "go build -o ./tmp/zechproxy ."
+entrypoint = ["./tmp/zechproxy"]
+include_ext = ["go", "html"]
+exclude_dir = ["tmp", ".git", ".claude", ".do"]
+
+# Reloads the browser after each rebuild.
+[proxy]
+enabled = true
+app_port = 8080
+proxy_port = 8090
+
+[misc]
+clean_on_exit = true

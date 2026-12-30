@@ -121,6 +121,91 @@
     }
   }
 
+  /* Schedule page, built by buildSchedule() below. It is shown at `#schedule`
+     on the home page, in place of the home content. The footer nav (a direct
+     child holding a <ul>) stays. */
+  .zech-schedule {
+    display: none;
+    font-family: "EB Garamond", serif;
+    font-size: 18px;
+    letter-spacing: 1px;
+    color: rgb(98, 106, 81);
+    text-align: center;
+    padding: 0 16px 48px;
+  }
+  html[data-zech-page="schedule"] [data-testid="mobile-nav-wrapper"] + div > :not(.zech-schedule):not(:has(> ul)) {
+    display: none !important;
+  }
+  html[data-zech-page="schedule"] .zech-schedule {
+    display: block;
+  }
+  /* A nav label's underline is its bottom border: move it from Home to
+     Schedule while the Schedule is showing. */
+  [data-zech-schedule-link] > span {
+    border-bottom: 2px solid transparent !important;
+  }
+  html[data-zech-page="schedule"] [data-zech-home-link] > span {
+    border-bottom-color: transparent !important;
+  }
+  html[data-zech-page="schedule"] [data-zech-schedule-link] > span {
+    border-bottom-color: currentColor !important;
+  }
+  /* Intro line, styled like the Travel page's. */
+  .zech-schedule h3 {
+    margin: 28px auto 8px;
+    font: inherit;
+    font-size: 22px;
+    font-style: italic;
+    line-height: 1.7;
+    max-width: 520px;
+    text-wrap: balance;
+  }
+  /* Rule between the heading and the events. */
+  .zech-schedule h3::after {
+    content: "";
+    display: block;
+    max-width: 420px;
+    margin: 40px auto 10px; /* spacing matches the Travel page */
+    border-top: 1px solid rgba(98, 106, 81, 0.25);
+  }
+  /* One row per event: time on the left, name on the right. */
+  .zech-schedule .zech-event {
+    display: grid;
+    grid-template-columns: 1fr 1.4fr;
+    column-gap: min(72px, 8vw);
+    align-items: baseline;
+    max-width: 420px;
+    margin: 0 auto;
+    padding: 14px 0;
+    text-align: left;
+  }
+  .zech-schedule h4 {
+    grid-column: 1;
+    margin: 0;
+    font: inherit;
+    font-size: 23px;
+    text-align: right;
+    white-space: nowrap;
+  }
+  .zech-schedule p {
+    grid-column: 2;
+    margin: 0;
+    font-size: 23px;
+    line-height: 1.3;
+  }
+  .zech-schedule address {
+    margin: 0 auto;
+    padding-top: 48px;
+    font-style: normal;
+    font-size: 23px; /* same as the home page's .wws-1c3x0j6 */
+    line-height: 1.7;
+  }
+  a[data-zech-map] {
+    color: inherit !important;
+    text-decoration: underline !important;
+    text-underline-offset: 3px;
+  }
+
   /* Minimal replacement footer: a small outlined diamond to close the page. */
   footer[data-zech-footer] {
     display: flex !important;
@@ -142,22 +227,33 @@
   Knot's own copy match, enter each pair as a question in the editor.
 -->
 <!--zech:qa-content
-<h4>When is the RSVP deadline?</h4>
-<p>We'll share the date soon.</p>
-<h4>Where is the venue?</h4>
-<p>Grand Island Mansion in Walnut Grove, about 30 minutes from Elk Grove and 50 minutes from Sacramento.</p>
 <h4>Are the ceremony and reception in the same place?</h4>
-<p>Yes! Both are at Grand Island Mansion.</p>
-<h4>Is it indoors or outdoors?</h4>
-<p>The ceremony will be outdoors in front of the mansion, and the reception will be inside.</p>
-<h4>What will the weather be like?</h4>
-<p>Expect a hot, dry day. Evenings are pleasant: mid-70s at 5:00 PM, cooling to around 60 by midnight.</p>
+<p>Yes! Both are at Grand Island Mansion. The ceremony will be outdoors in front of the mansion, and the reception will be inside. Dancing will be outside in the back courtyard.</p>
 <h4>What's the best airport to fly into?</h4>
-<p>Sacramento International (SMF), about an hour's drive from the venue.</p>
+<p>Sacramento International (SMF), about 45 minutes' drive from the venue.</p>
 <h4>Where should I stay?</h4>
 <p>We recommend Elk Grove or Sacramento.</p>
 <h4>Will there be transportation?</h4>
-<p>We won't be providing a shuttle, so please plan to drive. There's plenty of parking on site.</p>
+<p>Shuttle service won't be provided, so please plan to drive. There's plenty of parking on site.</p>
+<h4>What will the weather be like?</h4>
+<p>Expect a warm, sunny day. Evenings are pleasant: mid-70s at 5:00 PM, cooling to around 60 by midnight.</p>
+-->
+<!--
+  Schedule page content. The Knot has no such page, so it lives only here.
+  The <h3> is the intro line. Each <h4> is a time and each <p> after it is
+  a line about that event.
+-->
+<!--zech:schedule-content
+<h3>Here's what the evening has in store.</h3>
+<h4>5:00 PM</h4>
+<p>Arrival</p>
+<h4>6:00 PM</h4>
+<p>Ceremony</p>
+<h4>6:30 PM</h4>
+<p>Cocktail Hour</p>
+<h4>7:30 PM</h4>
+<p>Dinner</p>
+<address>Grand Island Mansion<br><span>13415 Grand Island Road, Walnut Grove, CA, 95690</span></address>
 -->
 <!--
   Travel page content. The script below reads the next comment and shows it
@@ -175,13 +271,13 @@
 <p>Walnut Grove, CA 95690</p>
 <p><a href="https://www.google.com/maps/search/?api=1&query=Grand+Island+Mansion" target="_blank" rel="noopener noreferrer">Get Directions</a></p>
 <p><strong>Getting There</strong></p>
-<p>The venue is about a 30 minute drive from Elk Grove and 50 minutes from Sacramento. The last stretch follows quiet two-lane levee roads along the river, so please allow a little extra time.</p>
+<p>The venue is about a 30 minute drive from Elk Grove and 45 minutes from Sacramento. The last stretch follows rural two-lane levee roads along the river, so please allow a little extra time.</p>
 <p><strong>Flying In</strong></p>
-<p>The closest airport is Sacramento International (SMF), about an hour's drive from the venue. We recommend renting a car.</p>
+<p>The closest airport is Sacramento International (SMF), about 45 minutes' drive from the venue. We recommend renting a car.</p>
 <p><strong>Where to Stay</strong></p>
 <p>Elk Grove and Sacramento both have plenty of hotels and are the most convenient places to stay.</p>
 <p><strong>Parking &amp; Transportation</strong></p>
-<p>There is ample parking on the property and along Grand Island Road. We won't be providing a shuttle, and rideshares can be hard to find in the Delta, so please plan to drive or arrange a ride home in advance.</p>
+<p>There is ample parking on the property and along Grand Island Road. Shuttle service won't be provided, and rideshares can be hard to find in the Delta, so please plan to drive or arrange a ride home in advance.</p>
 -->
 <script>
 (function () {
@@ -254,8 +350,104 @@
     // Swap in the copy-edited Q + A (rendered client-side).
     if (/\/q-a\/?$/.test(location.pathname)) buildQA();
 
+    buildSchedule();
+
+    // Link the venue address on the home page to Google Maps.
+    document.querySelectorAll('[data-testid^="event-row"] div').forEach(function (el) {
+      if (el.children.length || el.textContent.trim().indexOf('13415 Grand Island') !== 0) return;
+      mapLink(el);
+    });
+
     // (The cookie-consent popup is handled server-side in main.go.)
   }
+
+  // Wrap an element's contents in a new-tab Google Maps link to the venue.
+  // Returns the element.
+  function mapLink(el) {
+    var a = document.createElement('a');
+    a.dataset.zechMap = 'true';
+    a.href = 'https://www.google.com/maps/search/?api=1&query=' +
+      encodeURIComponent('Grand Island Mansion, 13415 Grand Island Road, Walnut Grove, CA 95690');
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    a.append.apply(a, el.childNodes);
+    el.appendChild(a);
+    return el;
+  }
+
+  // Add a Schedule link after every Home link in the navs, and the page it
+  // opens. The Knot has no Schedule route, so it is `#schedule` on the home page.
+  function buildSchedule() {
+    if (!scheduleContent) return;
+    var active = location.hash === '#schedule';
+    if (active) document.documentElement.dataset.zechPage = 'schedule';
+    else delete document.documentElement.dataset.zechPage;
+
+    document.querySelectorAll('li > a').forEach(function (home) {
+      if (home.textContent.trim() !== 'Home') return;
+      var item = home.parentElement;
+      var next = item.nextElementSibling;
+      var link = next && next.querySelector('[data-zech-schedule-link]');
+      home.dataset.zechHomeLink = 'true';
+      if (!link) {
+        var clone = item.cloneNode(true);
+        link = clone.querySelector('a');
+        delete link.dataset.zechHomeLink;
+        link.dataset.zechScheduleLink = 'true';
+        link.setAttribute('href', '/#schedule');
+        link.firstChild.textContent = 'Schedule';
+        item.after(clone);
+      }
+    });
+
+    var nav = document.querySelector('[data-testid="mobile-nav-wrapper"]');
+    var page = nav && nav.nextElementSibling;
+    if (!active || !page || page.querySelector(':scope > .zech-schedule')) return;
+    var root = document.createElement('div');
+    root.className = 'zech-schedule';
+    var title = document.createElement('h3');
+    var parsed = document.createElement('div');
+    parsed.innerHTML = scheduleContent;
+    var intro = parsed.querySelector('h3');
+    title.textContent = intro ? intro.textContent : '';
+    root.appendChild(title);
+    var event;
+    [].slice.call(parsed.children).forEach(function (el) {
+      if (el.tagName === 'H4') {
+        event = document.createElement('div');
+        event.className = 'zech-event';
+        root.appendChild(event);
+      }
+      if (el.tagName === 'ADDRESS') {
+        // Like the home page: only the street line is a link.
+        mapLink(el.querySelector('span'));
+        root.appendChild(el);
+        event = null;
+      } else if (event) {
+        event.appendChild(el);
+      }
+    });
+    page.prepend(root);
+  }
+
+  // Capture phase, so this runs before the site's router handles the click.
+  document.addEventListener('click', function (e) {
+    var link = e.target.closest && e.target.closest('a[href]');
+    if (!link) return;
+    if (link.dataset.zechScheduleLink) {
+      e.preventDefault();
+      e.stopPropagation();
+      var home = document.querySelector('[data-zech-home-link]');
+      var path = location.pathname.replace(/\/$/, '');
+      if (path === '' || (home && path === home.getAttribute('href'))) location.hash = 'schedule';
+      else location.assign('/#schedule');
+    } else if (location.hash === '#schedule') {
+      history.replaceState(history.state, '', location.pathname);
+      schedule();
+    }
+  }, true);
+  window.addEventListener('hashchange', schedule);
+  window.addEventListener('popstate', schedule);
 
   // A paragraph whose entire text is bold is a section heading.
   function isHeading(p) {
@@ -277,6 +469,7 @@
   }
   var travelContent = readContent('travel-content');
   var qaContent = readContent('qa-content');
+  var scheduleContent = readContent('schedule-content');
 
   // Replace the Q + A items with qaContent. Each new item is a clone of the
   // first original, so it keeps the site's (hashed) styling classes; the

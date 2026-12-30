@@ -18,6 +18,11 @@ content overrides are a temporary stopgap:
 - **Travel page:** the full page text in the `<!--zech:travel-content …-->`
   comment in `patch.html` (rendered by `buildTravel()`).
 
+- **Schedule tab:** the Schedule link and page, from the
+  `<!--zech:schedule-content …-->` comment in `patch.html` (rendered by
+  `buildSchedule()`). The Knot has no Schedule page, so this one stays until
+  the couple drops the tab.
+
 Each comment has instructions for entering it in the editor. Once the user
 confirms The Knot matches, delete that comment and its content-override code
 (keep the styling: for Travel, change `buildTravel()` to lay out The Knot's own
@@ -38,6 +43,7 @@ control. There are no external Go dependencies — standard library only.
 go build -o /tmp/zechproxy .   # build (Homebrew Go may be at /opt/homebrew/bin/go)
 go run .                       # run locally on :8080 (override with PORT=xxxx)
 go vet ./...                   # vet
+air                            # rebuild on change; browse :8090 for browser auto-refresh
 ```
 
 There are no tests. To verify a change end-to-end, run the proxy and curl it:
