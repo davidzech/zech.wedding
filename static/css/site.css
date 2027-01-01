@@ -407,7 +407,7 @@ body {
   gap: 40px 56px;
   width: 100%;
   max-width: 720px;
-  margin: calc(1.1em + 8px) auto calc(1.1em + 54px);
+  margin: calc(1.1em + 8px) auto calc(1.1em + 24px);
   font-size: var(--text);
   letter-spacing: 1px;
   word-break: break-word;
@@ -439,6 +439,37 @@ body {
   font-size: 15px;
   letter-spacing: 2px;
   text-transform: uppercase;
+}
+
+/* The venue spans the page, beside the map. */
+.travel .travel-feature {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px;
+  align-items: center;
+}
+.travel-feature p {
+  margin-bottom: 0.2em;
+}
+.travel-feature h3 + p {
+  margin-bottom: 0.4em;
+  font-size: 26px;
+}
+.travel-feature p a {
+  display: inline-block;
+  margin-top: 18px;
+  padding: 8px 20px;
+  border: 1px solid currentColor;
+  font-size: 13px;
+  letter-spacing: 2px;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+.travel-map img {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 
 /* ---- Password page ---- */
@@ -516,6 +547,7 @@ body {
 }
 @media (max-width: 700px) {
   .travel { grid-template-columns: 1fr; gap: 32px; }
+  .travel .travel-feature { grid-template-columns: 1fr; gap: 24px; }
 }
 @media (max-width: 640px) {
   :root { --text: calc(18px * 0.88); }
