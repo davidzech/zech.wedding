@@ -12,10 +12,10 @@ import (
 	"strings"
 )
 
-const (
-	knotOrigin = "https://www.theknot.com"
-	knotPath   = "/us/anne-nguyen-and-david-zech-2027-06-05"
-)
+const knotPath = "/us/anne-nguyen-and-david-zech-2027-06-05"
+
+// knotOrigin is a variable so that tests can point the proxy at a stand-in.
+var knotOrigin = "https://www.theknot.com"
 
 //go:embed patch.html
 var patch string

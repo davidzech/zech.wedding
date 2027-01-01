@@ -19,11 +19,22 @@ templates.
 ```bash
 go run .                       # run locally on :8080 (override with PORT=xxxx)
 go vet ./... && go test ./...
+BROWSER_TESTS=1 go test -run TestBrowser -v   # browser tests, see below
 air                            # rebuild on change; browse :8090 for auto-refresh
 ```
 
 Templates, CSS, and images are compiled in with `//go:embed`, so rebuild and
 restart after changing them (`air` does this).
+
+## Tests
+
+`go test ./...` runs the unit tests. The browser tests are a Playwright suite in
+`browsertests/`, run against the site with a stand-in for The Knot (`knotPage` in
+`browser_test.go`), so they work offline from it. Set them up once with
+`cd browsertests && npm ci && npx playwright install chromium`.
+
+The stand-in only has the parts `patch.html` touches. Passing tests do not show
+that the patches still match The Knot's real pages: check those by hand.
 
 ## Layout
 

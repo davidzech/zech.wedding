@@ -6,7 +6,7 @@ tmp_dir = "tmp"
 cmd = "go build -o ./tmp/zechproxy ."
 entrypoint = ["./tmp/zechproxy"]
 include_ext = ["go", "html", "css"]
-exclude_dir = ["tmp", ".git", ".claude", ".do"]
+exclude_dir = ["tmp", ".git", ".claude", ".do", "browsertests"]
 
 # Reloads the browser after each rebuild.
 [proxy]
