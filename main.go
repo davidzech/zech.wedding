@@ -78,6 +78,7 @@ func newHandler() http.Handler {
 
 	// The RSVP app reads the wedding's slug from the URL and gives up without
 	// it, so that page has to keep its path from The Knot.
+	mux.Handle(rsvpScript, newRSVPProxy())
 	mux.Handle("/rsvp", http.RedirectHandler(knotPath+"/rsvp", http.StatusFound))
 	mux.Handle(knotPath+"/rsvp", requirePassword(knot))
 

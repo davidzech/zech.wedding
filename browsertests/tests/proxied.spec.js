@@ -40,3 +40,8 @@ for (const [target, want] of [[knotPath, '/'], [`${knotPath}/registry`, '/regist
     await expect(page).toHaveURL(want);
   });
 }
+
+test('the RSVP app is loaded from this site, looking up the wedding by slug', async ({ page }) => {
+  await page.goto(`${knotPath}/rsvp`);
+  await expect(page.locator('body')).toHaveAttribute('data-lookup', 'by slug');
+});

@@ -87,6 +87,17 @@
     });
   }
 
+  // Load the RSVP app through this server, which changes it to work on this
+  // domain (see rsvp.go). The Knot's page adds the script to <body> later.
+  var appendToBody = document.body.appendChild;
+  document.body.appendChild = function (node) {
+    var app = 'https://rsvp.xogrp.com/static/js/main.js';
+    if (node.tagName === 'SCRIPT' && node.src.indexOf(app) === 0) {
+      node.src = '/rsvp-app/main.js' + node.src.slice(app.length);
+    }
+    return appendToBody.call(this, node);
+  };
+
   // Coalesce bursts of mutations into a single patch run per frame. The
   // observer stays connected so patches reapply whenever React re-renders.
   var scheduled = false;

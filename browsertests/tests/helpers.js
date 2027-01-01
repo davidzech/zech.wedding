@@ -6,7 +6,7 @@ const test = base.test.extend({
     const errors = [];
     const escaped = [];
     page.on('pageerror', (e) => errors.push(e.message));
-    await page.route(/^https:\/\/([a-z]+\.)?theknot\.com\//, (route) => {
+    await page.route(/^https:\/\/([a-z]+\.)?(theknot|xogrp)\.com\//, (route) => {
       escaped.push(route.request().url());
       return route.abort();
     });
