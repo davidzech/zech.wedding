@@ -73,6 +73,20 @@
     location.assign(link.href);
   }, true);
 
+  // The RSVP app links back to the couple's pages on theknot.com: from the X
+  // when it runs on localhost, and from the buttons shown after a reply. Load
+  // our pages instead. The app navigates from script, so there is no link to
+  // rewrite. Browsers without the Navigation API still go to The Knot.
+  if (window.navigation) {
+    window.navigation.addEventListener('navigate', function (e) {
+      var url = new URL(e.destination.url);
+      if (url.hostname !== 'www.theknot.com' || !e.cancelable ||
+          url.pathname.indexOf('/us/anne-nguyen-and-david-zech-2027-06-05') !== 0) return;
+      e.preventDefault();
+      location.assign(url.pathname); // the server redirects it to our page
+    });
+  }
+
   // Coalesce bursts of mutations into a single patch run per frame. The
   // observer stays connected so patches reapply whenever React re-renders.
   var scheduled = false;
