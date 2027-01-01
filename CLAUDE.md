@@ -69,6 +69,10 @@ curl -s -b "wws-pin=Europe" http://localhost:8080/travel
   the app's script with that check changed, and `patch.html` loads it from
   there. **`localhost` does not show this**: test RSVP under another name, e.g.
   Chrome's `--host-resolver-rules="MAP zech.wedding 127.0.0.1"`.
+- If that check disappears from The Knot's script, the server redirects RSVP to
+  theknot.com until it returns (`checkRSVP`, every 10 minutes). The Monitor
+  workflow loads RSVP on the live site every six hours and opens an issue if it
+  fails.
 - Other `/us/<slug>/...` paths redirect to the native pages. The Knot's own
   navigation links use them, as do old bookmarks.
 - They are React apps. Content in the HTML response can be rewritten in

@@ -1,0 +1,51 @@
+name: Monitor
+
+# RSVP relies on The Knot's app, which can change at any time.
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  rsvp:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26.13.1
+          cache: npm
+          cache-dependency-path: browsertests/package-lock.json
+      - name: Install packages
+        working-directory: browsertests
+        run: npm ci
+      - name: Install Chromium
+        working-directory: browsertests
+        run: npx playwright install --with-deps chromium
+      - name: Check RSVP on the live site
+        working-directory: browsertests
+        run: npx playwright test -c live.config.js
+      - name: Upload traces
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: monitor-results
+          path: browsertests/test-results/
+          retention-days: 14
+      # One open issue at a time, so an outage notifies once.
+      - name: Open an issue
+        if: failure() && github.event_name != 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TITLE: RSVP is broken on zech.wedding
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          open=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "in:title \"$TITLE\"" --json number --jq length)
+          if [ "$open" = 0 ]; then
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$TITLE" --assignee "$GITHUB_REPOSITORY_OWNER" \
+              --body "@$GITHUB_REPOSITORY_OWNER the scheduled check failed: $RUN. See rsvp.go. Close this issue once RSVP works again."
+          fi
