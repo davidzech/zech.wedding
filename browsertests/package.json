@@ -1,0 +1,8 @@
+{
+  "name": "zech-wedding-browsertests",
+  "private": true,
+  "description": "Playwright tests of the site, run against a test server with a stand-in for The Knot. Run them through Go: BROWSER_TESTS=1 go test -run TestBrowser",
+  "devDependencies": {
+    "@playwright/test": "1.65.0"
+  }
+}

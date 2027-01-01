@@ -1,7 +1,7 @@
 # ---- build stage ----
 FROM golang:1.22-alpine AS build
 WORKDIR /src
-# No external deps, so just copy everything (incl. embedded patch.html) and build.
+# No external deps, so just copy everything (incl. embedded templates and static files) and build.
 COPY . .
 RUN CGO_ENABLED=0 go build -o /proxy .
 

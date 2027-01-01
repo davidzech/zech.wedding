@@ -1,0 +1,561 @@
+/* Styles for the native pages. Colors and type come from The Knot's "Vintage
+   Botanical Sketch - Dark Camo" theme, which the site was ported from. */
+
+@font-face {
+  font-family: "EB Garamond";
+  font-weight: 400;
+  font-display: swap;
+  src: url("/static/fonts/eb-garamond.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Gilda Display";
+  font-weight: 400;
+  font-display: swap;
+  src: url("/static/fonts/gilda-display.woff2") format("woff2");
+}
+
+:root {
+  --cream: #f3ede6;
+  --olive: #626a51;
+  --olive-hover: #818874;
+  --rule: rgba(98, 106, 81, 0.25);
+  --serif: "EB Garamond", serif;
+  --display: "Gilda Display", serif;
+  /* Body text size; it steps down on phones (see the 640px query below). */
+  --text: 18px;
+}
+
+/* ---- Reset ---- */
+html {
+  line-height: 1.5;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+body, h1, h2, h3, h4, p, ul {
+  margin: 0;
+}
+h1, h2, h3, h4 {
+  font: inherit;
+}
+ul {
+  padding: 0;
+  list-style: none;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* ---- Page frame ---- */
+body {
+  font-family: var(--serif);
+  color: var(--olive);
+  -webkit-font-smoothing: antialiased;
+}
+/* The page color is a fixed layer, so it also covers short pages. */
+.backdrop {
+  position: fixed;
+  inset: 56px 0 -120px;
+  z-index: -1;
+  background: var(--cream);
+}
+.page {
+  position: relative;
+  min-height: 100vh;
+}
+.content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 16px;
+}
+
+/* ---- Header: flowers behind the couple's names ---- */
+.masthead {
+  position: relative;
+  padding-top: 176px; /* fixed mobile bar (56px) + 120px above the names */
+}
+.flowers {
+  position: absolute;
+  top: 56px;
+  left: 0;
+  right: 0;
+  z-index: -1;
+  max-width: 1280px;
+  margin: 0 auto;
+}
+.flowers img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.names {
+  margin: 0 4%;
+  padding: 276px 0 36px;
+  font-family: var(--display);
+  font-size: 56px;
+  line-height: 1;
+  letter-spacing: 6px;
+  text-align: center;
+  text-transform: uppercase;
+}
+/* The names sit just below the drawing, which scales with the window. */
+@media (min-width: 1920px) { .names { padding-top: 286px; } }
+@media (max-width: 1500px) { .names { padding-top: 266px; } }
+@media (max-width: 1280px) { .names { padding-top: 256px; } }
+@media (max-width: 1120px) { .names { padding-top: 206px; } }
+@media (max-width: 1024px) { .names { padding-top: 186px; } }
+@media (max-width: 900px) { .names { padding-top: 161px; } }
+@media (max-width: 768px) { .names { padding-top: 146px; } }
+@media (max-width: 640px) {
+  .names { padding-top: 106px; font-size: 42px; letter-spacing: 3px; }
+}
+@media (max-width: 600px) { .names { padding-top: 96px; } }
+@media (max-width: 500px) { .names { padding-top: 71px; } }
+@media (max-width: 430px) { .names { padding-top: 36px; } }
+@media (max-width: 393px) { .names { padding-top: 26px; } }
+
+/* ---- Navigation: the same links appear in the desktop row, the mobile
+   menu, and the mobile list at the foot of the page ---- */
+.nav-label {
+  display: block;
+  width: fit-content;
+  margin: 0 auto;
+  padding: 8px 8px 6px;
+  border-bottom: 2px solid transparent;
+  font-size: var(--text);
+  line-height: 1;
+  letter-spacing: 2px;
+  transition: all 0.25s;
+}
+[aria-current="page"] .nav-label {
+  border-bottom-color: currentColor;
+}
+.desktop-nav {
+  display: none;
+  margin-top: 25px;
+  padding: 8px 16px;
+}
+.desktop-nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.desktop-nav li {
+  padding: 0 8px;
+}
+.desktop-nav a:not([aria-current]) .nav-label:hover {
+  border-bottom-color: rgba(98, 106, 81, 0.7);
+}
+
+.mobile-bar {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 18;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 56px;
+  padding: 4px 8px;
+  background: var(--cream);
+}
+.mobile-title {
+  flex: 1;
+  overflow: hidden;
+  padding: 4px 44px 4px 0; /* right side balances the menu button */
+  font-family: var(--display);
+  font-size: 32px;
+  letter-spacing: 3px;
+  text-align: center;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+}
+.menu-button {
+  z-index: 19;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: none;
+  cursor: pointer;
+}
+.menu-icon {
+  position: relative;
+  width: 24px;
+  height: 24px;
+}
+/* Four bars; the middle two overlap and cross into an X when open. */
+.menu-icon span {
+  position: absolute;
+  top: 12px;
+  left: 0;
+  width: 100%;
+  height: 1.5px;
+  border-radius: 9px;
+  background: var(--olive);
+  transition: 0.25s ease-in-out;
+}
+.menu-icon span:first-child { top: 4px; }
+.menu-icon span:last-child { top: 20px; }
+[aria-expanded="true"] .menu-icon span { height: 1px; }
+[aria-expanded="true"] .menu-icon span:first-child,
+[aria-expanded="true"] .menu-icon span:last-child {
+  top: 12px;
+  left: 50%;
+  width: 0;
+  height: 0;
+}
+[aria-expanded="true"] .menu-icon span:nth-child(2) { transform: rotate(45deg); }
+[aria-expanded="true"] .menu-icon span:nth-child(3) { transform: rotate(-45deg); }
+.mobile-menu {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 18;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden; /* keeps the closed links out of the tab order */
+  background: var(--cream);
+  transition: all 0.5s;
+}
+[aria-expanded="true"] ~ .mobile-menu {
+  height: 100%;
+  visibility: visible;
+}
+.mobile-menu ul {
+  height: 100vh;
+  padding-top: 56px;
+  overflow-y: auto;
+}
+.mobile-menu li,
+.foot-nav li {
+  padding: 8px;
+  text-align: center;
+}
+.mobile-menu li:hover,
+.foot-nav li:hover {
+  background: rgba(98, 106, 81, 0.1);
+}
+.foot-nav {
+  padding: 48px 16px 56px;
+  margin-top: -16px;
+}
+.foot-nav ul {
+  border-top: 1px solid rgba(98, 106, 81, 0.45);
+}
+.foot-nav li {
+  border-bottom: 1px solid rgba(98, 106, 81, 0.45);
+}
+
+.site-footer {
+  display: flex;
+  justify-content: center;
+  padding: 48px 0 64px;
+}
+.diamond {
+  width: 10px;
+  height: 10px;
+  border: 1px solid #000;
+  opacity: 0.6;
+  transform: rotate(45deg);
+}
+
+/* ---- Shared pieces ---- */
+.button {
+  display: block;
+  width: fit-content;
+  padding: 12px 20px;
+  border: 0;
+  border-radius: 2px;
+  background: var(--olive);
+  color: var(--cream);
+  font-family: var(--serif);
+  font-size: var(--text);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 2px;
+  text-align: center;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.25s;
+}
+.button:hover {
+  background: var(--olive-hover);
+}
+.map-link {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ---- Home ---- */
+.date-place {
+  display: none; /* desktop only, as on The Knot */
+  margin: 52px 0 20px;
+  font-size: 42px;
+  line-height: 1.3;
+  letter-spacing: 3px;
+  text-align: center;
+  text-transform: uppercase;
+}
+.date-place > div {
+  display: flex;
+  align-items: center;
+  width: 315px;
+  padding: 20px 0 20px 72px;
+}
+.date-place > div:first-child {
+  justify-content: flex-end;
+  padding: 20px 72px 20px 0;
+  border-right: 1px solid var(--olive);
+}
+.venue {
+  padding: 0 20px;
+  margin: 60px 0 28px;
+  font-size: 23px;
+  letter-spacing: 1px;
+  text-align: center;
+}
+.venue p + p {
+  margin-top: 4px;
+}
+.venue p.attire {
+  margin-top: 16px;
+}
+
+/* ---- Schedule ---- */
+.schedule {
+  width: 100%;
+  padding: 0 16px 48px;
+  font-size: 18px;
+  letter-spacing: 1px;
+  text-align: center;
+}
+.schedule-intro {
+  max-width: 520px;
+  margin: 28px auto 8px;
+  font-size: 22px;
+  font-style: italic;
+  line-height: 1.7;
+  text-wrap: balance;
+}
+.schedule-intro::after {
+  content: "";
+  display: block;
+  max-width: 420px;
+  margin: 40px auto 10px;
+  border-top: 1px solid var(--rule);
+}
+/* One row per event: time on the left, name on the right. */
+.event {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  column-gap: min(72px, 8vw);
+  align-items: baseline;
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 14px 0;
+  font-size: 23px;
+  text-align: left;
+}
+.event h3 {
+  text-align: right;
+  white-space: nowrap;
+}
+.event p {
+  line-height: 1.3;
+}
+.schedule address {
+  padding-top: 48px;
+  font-size: 23px;
+  font-style: normal;
+  line-height: 1.7;
+}
+
+/* ---- Q + A ---- */
+.question {
+  width: 100%;
+  max-width: 550px;
+  padding: 29px 26px 28px;
+}
+.question + .question {
+  border-top: 1px solid var(--rule);
+}
+.question h3 {
+  font-size: 21px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  word-break: break-word;
+}
+.question p {
+  margin-top: 10px;
+  font-size: var(--text);
+  line-height: 1.75;
+  letter-spacing: 1px;
+  word-break: break-word;
+}
+
+/* ---- Travel ---- */
+.travel {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px 56px;
+  width: 100%;
+  max-width: 720px;
+  margin: calc(1.1em + 8px) auto calc(1.1em + 24px);
+  font-size: var(--text);
+  letter-spacing: 1px;
+  word-break: break-word;
+}
+.travel p {
+  margin-bottom: 0.6em;
+  line-height: 1.7;
+}
+.travel p:last-child,
+.travel .travel-intro {
+  margin-bottom: 0;
+}
+.travel p a {
+  text-decoration: underline;
+}
+.travel-intro {
+  grid-column: 1 / -1;
+  justify-self: center;
+  max-width: 520px;
+  font-style: italic;
+  text-align: center;
+}
+.travel section {
+  padding-top: 24px;
+  border-top: 1px solid var(--rule);
+}
+.travel h3 {
+  margin-bottom: 14px;
+  font-size: 15px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+/* The venue spans the page, beside the map. */
+.travel .travel-feature {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px;
+  align-items: center;
+}
+.travel-feature p {
+  margin-bottom: 0.2em;
+}
+.travel-feature h3 + p {
+  margin-bottom: 0.4em;
+  font-size: 26px;
+}
+.travel-feature p a {
+  display: inline-block;
+  margin-top: 18px;
+  padding: 8px 20px;
+  border: 1px solid currentColor;
+  font-size: 13px;
+  letter-spacing: 2px;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+.travel-map img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* ---- Password page ---- */
+.gate {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding-top: 1px;
+  background: var(--cream);
+  text-align: center;
+}
+.gate h1 {
+  margin-top: 24px;
+  font-size: 21px;
+  line-height: 1;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+.gate form {
+  display: flex;
+  flex-direction: column;
+  width: fit-content;
+  margin: 24px auto;
+}
+.gate-fields {
+  display: flex;
+  justify-content: center;
+}
+.gate input {
+  margin: 12px;
+  padding: 12px;
+  border: 1px solid var(--olive);
+  border-radius: 2px;
+  background: var(--cream);
+  color: var(--olive);
+  font-family: var(--serif);
+  font-size: var(--text);
+  line-height: 1.15;
+  letter-spacing: 1px;
+}
+.gate input::placeholder {
+  color: inherit;
+  opacity: 0.5;
+}
+.gate .button {
+  margin: 12px;
+  padding: 13px 36px;
+}
+.gate-error {
+  margin: 12px;
+  padding: 12px;
+  font-size: 20px;
+  line-height: 20px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+/* ---- Breakpoints ---- */
+@media (min-width: 768px) {
+  body { overflow-y: scroll; }
+  .backdrop { top: 0; }
+  .masthead { padding-top: 120px; }
+  .flowers { top: 0; }
+  .mobile-bar, .foot-nav { display: none; }
+  .desktop-nav { display: block; }
+  .date-place { display: flex; }
+  .venue { padding: 0; }
+}
+@media (max-width: 768px) {
+  .travel { padding: 0 16px; }
+}
+@media (max-width: 719.98px) {
+  .travel { max-width: 550px; }
+}
+@media (max-width: 700px) {
+  .travel { grid-template-columns: 1fr; gap: 32px; }
+  .travel .travel-feature { grid-template-columns: 1fr; gap: 24px; }
+}
+@media (max-width: 640px) {
+  :root { --text: calc(18px * 0.88); }
+  .mobile-title { font-size: calc(32px * 0.85); }
+  .question h3, .gate h1 { font-size: calc(21px * 0.85); }
+  .gate-error { font-size: calc(20px * 0.85); }
+}
+@media (max-width: 420px) {
+  .gate div { display: grid; max-width: 240px; }
+  .gate .button { margin-left: auto; margin-right: auto; }
+}

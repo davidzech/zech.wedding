@@ -1,209 +1,12 @@
+<!-- Injected into the two pages proxied from The Knot: the registry and RSVP. -->
 <style>
-  /* Shrink the venue name/address lines. Class-wide rule so it applies to all
-     current and future (client-side rendered) .wws-1c3x0j6 elements. */
-  .wws-1c3x0j6 { font-size: 23px !important; }
-
-  /* Q + A page. `.QuestionItem` is an unhashed (stable) class on each Q&A
-     pair: <div.QuestionItem><div/><h4>question</h4><div>answer</div></div>.
-     Left-align everything, tuck each answer under its question (the site
-     gives answers a 32px margin on both sides, so they float between
-     questions), and separate pairs with a faint rule. */
-  .QuestionItem,
-  .QuestionItem > h4,
-  .QuestionItem > div {
-    text-align: left !important;
-  }
-  .QuestionItem > h4,
-  .QuestionItem > div {
-    padding-left: 16px !important;
-    padding-right: 16px !important;
-  }
-  /* Items are flex children with `margin: 0 auto` and a max-width, so short
-     ones (e.g. "TBD") shrink to their content and center. Force full width
-     so every item shares the same left edge. */
-  .QuestionItem {
-    width: 100% !important;
-    box-sizing: border-box !important;
-    margin-bottom: 0 !important;
-    padding-bottom: 28px !important;
-  }
-  .QuestionItem + .QuestionItem {
-    border-top: 1px solid rgba(98, 106, 81, 0.25);
-  }
-  .QuestionItem > h4 {
-    margin-top: 28px !important;
-  }
-  .QuestionItem > div:last-child {
-    margin: 10px 0 0 !important;
-  }
-  /* Once buildQA() has inserted our copy-edited items, hide the originals. */
-  div:has(> .QuestionItem[data-zech-qa]) > .QuestionItem:not([data-zech-qa]) {
-    display: none !important;
-  }
-
-  /* Travel page layout, built by buildTravel() below. The original
-     paragraphs stay in the DOM (React owns them) but are hidden once our
-     rebuilt copy is in place. */
-  .ParagraphItem:has(> .zech-travel) > :not(.zech-travel) {
-    display: none !important;
-  }
-  .zech-travel {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 40px 56px;
-    margin: 8px 0 24px;
-  }
-  .zech-travel p {
-    margin: 0 0 0.6em;
-    line-height: 1.7;
-  }
-  .zech-travel p:last-child {
-    margin-bottom: 0;
-  }
-  .zech-travel-intro {
-    grid-column: 1 / -1;
-    text-align: center;
-    font-style: italic;
-    max-width: 520px;
-    justify-self: center;
-  }
-  .zech-travel-section {
-    border-top: 1px solid rgba(98, 106, 81, 0.25);
-    padding-top: 24px;
-  }
-  .zech-travel-section h3 {
-    margin: 0 0 14px;
-    font: inherit;
-    font-size: 15px;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    color: inherit;
-  }
-  /* The first section (the venue) spans the page, beside the map. */
-  .zech-travel-feature {
-    grid-column: 1 / -1;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 40px;
-    align-items: center;
-  }
-  .zech-travel-feature p {
-    margin-bottom: 0.2em;
-  }
-  .zech-travel-feature .zech-travel-body > p:first-child {
-    font-size: 26px;
-    letter-spacing: 1px;
-    margin-bottom: 0.4em;
-  }
-  .zech-travel-feature .zech-travel-body a {
-    display: inline-block;
-    margin-top: 18px;
-    padding: 8px 20px;
-    border: 1px solid currentColor;
-    text-decoration: none !important;
-    text-transform: uppercase;
-    letter-spacing: 2px;
-    font-size: 13px;
-  }
-  .zech-travel-map img {
-    display: block;
-    width: 100%;
-    height: auto;
-  }
-  @media (max-width: 700px) {
-    .zech-travel,
-    .zech-travel-feature {
-      grid-template-columns: 1fr;
-      gap: 32px;
-    }
-    .zech-travel-feature {
-      gap: 24px;
-    }
-  }
-
-  /* Schedule page, built by buildSchedule() below. It is shown at `#schedule`
-     on the home page, in place of the home content. The footer nav (a direct
-     child holding a <ul>) stays. */
-  .zech-schedule {
-    display: none;
-    font-family: "EB Garamond", serif;
-    font-size: 18px;
-    letter-spacing: 1px;
-    color: rgb(98, 106, 81);
-    text-align: center;
-    padding: 0 16px 48px;
-  }
-  html[data-zech-page="schedule"] [data-testid="mobile-nav-wrapper"] + div > :not(.zech-schedule):not(:has(> ul)) {
-    display: none !important;
-  }
-  html[data-zech-page="schedule"] .zech-schedule {
-    display: block;
-  }
-  /* A nav label's underline is its bottom border: move it from Home to
-     Schedule while the Schedule is showing. */
+  /* Schedule is never the current page here. Its link is a clone of the Home
+     link, so give it the same hover underline as the others. */
   [data-zech-schedule-link] > span {
     border-bottom: 2px solid transparent !important;
   }
-  html[data-zech-page="schedule"] [data-zech-home-link] > span {
-    border-bottom-color: transparent !important;
-  }
-  html[data-zech-page="schedule"] [data-zech-schedule-link] > span {
-    border-bottom-color: currentColor !important;
-  }
-  /* Intro line, styled like the Travel page's. */
-  .zech-schedule h3 {
-    margin: 28px auto 8px;
-    font: inherit;
-    font-size: 22px;
-    font-style: italic;
-    line-height: 1.7;
-    max-width: 520px;
-    text-wrap: balance;
-  }
-  /* Rule between the heading and the events. */
-  .zech-schedule h3::after {
-    content: "";
-    display: block;
-    max-width: 420px;
-    margin: 40px auto 10px; /* spacing matches the Travel page */
-    border-top: 1px solid rgba(98, 106, 81, 0.25);
-  }
-  /* One row per event: time on the left, name on the right. */
-  .zech-schedule .zech-event {
-    display: grid;
-    grid-template-columns: 1fr 1.4fr;
-    column-gap: min(72px, 8vw);
-    align-items: baseline;
-    max-width: 420px;
-    margin: 0 auto;
-    padding: 14px 0;
-    text-align: left;
-  }
-  .zech-schedule h4 {
-    grid-column: 1;
-    margin: 0;
-    font: inherit;
-    font-size: 23px;
-    text-align: right;
-    white-space: nowrap;
-  }
-  .zech-schedule p {
-    grid-column: 2;
-    margin: 0;
-    font-size: 23px;
-    line-height: 1.3;
-  }
-  .zech-schedule address {
-    margin: 0 auto;
-    padding-top: 48px;
-    font-style: normal;
-    font-size: 23px; /* same as the home page's .wws-1c3x0j6 */
-    line-height: 1.7;
-  }
-  a[data-zech-map] {
-    color: inherit !important;
-    text-decoration: underline !important;
-    text-underline-offset: 3px;
+  [data-zech-schedule-link] > span:hover {
+    border-bottom-color: rgba(98, 106, 81, 0.7) !important;
   }
 
   /* Minimal replacement footer: a small outlined diamond to close the page. */
@@ -220,100 +23,20 @@
     transform: rotate(45deg);
   }
 </style>
-<!--
-  Q + A page content, read by the script below and shown in place of the
-  questions entered in The Knot's editor (edit it here to change the page).
-  Each <h4> is a question and the <p> after it is its answer. To make The
-  Knot's own copy match, enter each pair as a question in the editor.
--->
-<!--zech:qa-content
-<h4>Are the ceremony and reception in the same place?</h4>
-<p>Yes! Both are at Grand Island Mansion. The ceremony will be outdoors in front of the mansion, and the reception will be inside. Dancing will be outside in the back courtyard.</p>
-<h4>What's the best airport to fly into?</h4>
-<p>Sacramento International (SMF), about 45 minutes' drive from the venue.</p>
-<h4>Where should I stay?</h4>
-<p>We recommend Elk Grove or Sacramento.</p>
-<h4>Will there be transportation?</h4>
-<p>Shuttle service won't be provided, so please plan to drive. There's plenty of parking on site.</p>
-<h4>What will the weather be like?</h4>
-<p>Expect a warm, sunny day. Evenings are pleasant: mid-70s at 5:00 PM, cooling to around 60 by midnight.</p>
--->
-<!--
-  Schedule page content. The Knot has no such page, so it lives only here.
-  The <h3> is the intro line. Each <h4> is a time and each <p> after it is
-  a line about that event.
--->
-<!--zech:schedule-content
-<h3>Here's what the evening has in store.</h3>
-<h4>5:00 PM</h4>
-<p>Arrival</p>
-<h4>6:00 PM</h4>
-<p>Ceremony</p>
-<h4>6:30 PM</h4>
-<p>Cocktail Hour</p>
-<h4>7:30 PM</h4>
-<p>Dinner</p>
-<address>Grand Island Mansion<br><span>13415 Grand Island Road, Walnut Grove, CA, 95690</span></address>
--->
-<!--
-  Travel page content. The script below reads the next comment and shows it
-  in place of the Travel page's text block, so edit it there to change the
-  page. To make The Knot's own copy match, enter it in the editor's text
-  block: one paragraph per <p>, bold the <strong> heading lines (the patch
-  splits sections at fully bold lines), and link "Get Directions" to its
-  href. The first section is shown beside the page's first photo (the map).
--->
-<!--zech:travel-content
-<p>We can't wait to celebrate with you in the Sacramento River Delta. Here's everything you need to plan your trip.</p>
-<p><strong>The Venue</strong></p>
-<p>Grand Island Mansion</p>
-<p>13415 Grand Island Rd</p>
-<p>Walnut Grove, CA 95690</p>
-<p><a href="https://www.google.com/maps/search/?api=1&query=Grand+Island+Mansion" target="_blank" rel="noopener noreferrer">Get Directions</a></p>
-<p><strong>Getting There</strong></p>
-<p>The venue is about a 30 minute drive from Elk Grove and 45 minutes from Sacramento. The last stretch follows rural two-lane levee roads along the river, so please allow a little extra time.</p>
-<p><strong>Flying In</strong></p>
-<p>The closest airport is Sacramento International (SMF), about 45 minutes' drive from the venue. We recommend renting a car.</p>
-<p><strong>Where to Stay</strong></p>
-<p>Elk Grove and Sacramento both have plenty of hotels and are the most convenient places to stay.</p>
-<p><strong>Parking &amp; Transportation</strong></p>
-<p>There is ample parking on the property and along Grand Island Road. Shuttle service won't be provided, and rideshares can be hard to find in the Delta, so please plan to drive or arrange a ride home in advance.</p>
--->
 <script>
 (function () {
+  // Must be idempotent: it runs on every batch of DOM mutations.
   function applyPatches() {
-    // Set the browser tab title.
     if (document.title !== "Anne & David's Wedding") {
       document.title = "Anne & David's Wedding";
     }
 
-    // Remove the header date/location line (rendered client-side by React).
-    var dateLocation = document.querySelector('[data-testid="header-wedding-date-location"]');
-    if (dateLocation) dateLocation.remove();
-
-    // Add a "5:00 PM" line inside the wedding-date box (rendered client-side).
-    // The hashed class (wws-1e30inf) is unstable, so target by the date text.
-    document.querySelectorAll('span').forEach(function (span) {
-      if (span.textContent.trim() !== 'June 5, 2027') return;
-      var dateBox = span.parentElement;
-      if (!dateBox || dateBox.dataset.timeAppended) return;
-      dateBox.dataset.timeAppended = 'true';
-      var time = document.createElement('span');
-      time.textContent = '5:00 PM';
-      span.insertAdjacentElement('afterend', time);
-      span.insertAdjacentElement('afterend', document.createElement('br'));
+    // Remove the header date/location line.
+    document.querySelectorAll('[data-testid="header-wedding-date-location"]').forEach(function (el) {
+      el.remove();
     });
 
-    // Remove the "Wedding Day" date/time block (rendered client-side).
-    // The hashed class is unstable, so target the h4 heading text.
-    document.querySelectorAll('h4').forEach(function (h4) {
-      if (h4.textContent.trim() === 'Wedding Day' && h4.parentElement) {
-        h4.parentElement.remove();
-      }
-    });
-
-    // Replace the footer with a minimal one holding a small diamond
-    // (rendered client-side by React). The data attribute guards re-adding.
+    // Replace the footer with a small diamond.
     var footer = document.querySelector('footer');
     if (footer && !footer.dataset.zechFooter) {
       var newFooter = document.createElement('footer');
@@ -324,237 +47,48 @@
       footer.replaceWith(newFooter);
     }
 
-    // Remove what buildTravel()/buildQA() added once it no longer belongs.
-    // On client-side navigation React reuses container elements and only
-    // removes the nodes it created, so ours would otherwise stay on screen.
-    var onTravel = /\/travel\/?$/.test(location.pathname);
-    if (!onTravel) {
-      document.querySelectorAll('.zech-travel').forEach(function (el) { el.remove(); });
-      document.querySelectorAll('[data-zech-hidden]').forEach(function (el) {
-        el.style.display = '';
-        delete el.dataset.zechHidden;
-      });
-    }
-    document.querySelectorAll('[data-zech-qa]').forEach(function (item) {
-      var parent = item.parentElement;
-      if (!/\/q-a\/?$/.test(location.pathname) ||
-          !parent.querySelector(':scope > .QuestionItem:not([data-zech-qa])')) {
-        item.remove();
-      }
-    });
-
-    // Organize the Travel page into sections (rendered client-side).
-    var travelBlock = onTravel && document.querySelector('.ParagraphItem');
-    if (travelBlock) buildTravel(travelBlock);
-
-    // Swap in the copy-edited Q + A (rendered client-side).
-    if (/\/q-a\/?$/.test(location.pathname)) buildQA();
-
-    buildSchedule();
-
-    // Link the venue address on the home page to Google Maps.
-    document.querySelectorAll('[data-testid^="event-row"] div').forEach(function (el) {
-      if (el.children.length || el.textContent.trim().indexOf('13415 Grand Island') !== 0) return;
-      mapLink(el);
-    });
-
-    // (The cookie-consent popup is handled server-side in main.go.)
-  }
-
-  // Wrap an element's contents in a new-tab Google Maps link to the venue.
-  // Returns the element.
-  function mapLink(el) {
-    var a = document.createElement('a');
-    a.dataset.zechMap = 'true';
-    a.href = 'https://www.google.com/maps/search/?api=1&query=' +
-      encodeURIComponent('Grand Island Mansion, 13415 Grand Island Road, Walnut Grove, CA 95690');
-    a.target = '_blank';
-    a.rel = 'noopener noreferrer';
-    a.append.apply(a, el.childNodes);
-    el.appendChild(a);
-    return el;
-  }
-
-  // Add a Schedule link after every Home link in the navs, and the page it
-  // opens. The Knot has no Schedule route, so it is `#schedule` on the home page.
-  function buildSchedule() {
-    if (!scheduleContent) return;
-    var active = location.hash === '#schedule';
-    if (active) document.documentElement.dataset.zechPage = 'schedule';
-    else delete document.documentElement.dataset.zechPage;
-
+    // Add a Schedule link after every Home link in the navs.
     document.querySelectorAll('li > a').forEach(function (home) {
       if (home.textContent.trim() !== 'Home') return;
       var item = home.parentElement;
       var next = item.nextElementSibling;
-      var link = next && next.querySelector('[data-zech-schedule-link]');
-      home.dataset.zechHomeLink = 'true';
-      if (!link) {
-        var clone = item.cloneNode(true);
-        link = clone.querySelector('a');
-        delete link.dataset.zechHomeLink;
-        link.dataset.zechScheduleLink = 'true';
-        link.setAttribute('href', '/#schedule');
-        link.firstChild.textContent = 'Schedule';
-        item.after(clone);
-      }
+      if (next && next.querySelector('[data-zech-schedule-link]')) return;
+      var clone = item.cloneNode(true);
+      var link = clone.querySelector('a');
+      link.dataset.zechScheduleLink = 'true';
+      link.setAttribute('href', '/schedule');
+      link.firstChild.textContent = 'Schedule';
+      item.after(clone);
     });
-
-    var nav = document.querySelector('[data-testid="mobile-nav-wrapper"]');
-    var page = nav && nav.nextElementSibling;
-    if (!active || !page || page.querySelector(':scope > .zech-schedule')) return;
-    var root = document.createElement('div');
-    root.className = 'zech-schedule';
-    var title = document.createElement('h3');
-    var parsed = document.createElement('div');
-    parsed.innerHTML = scheduleContent;
-    var intro = parsed.querySelector('h3');
-    title.textContent = intro ? intro.textContent : '';
-    root.appendChild(title);
-    var event;
-    [].slice.call(parsed.children).forEach(function (el) {
-      if (el.tagName === 'H4') {
-        event = document.createElement('div');
-        event.className = 'zech-event';
-        root.appendChild(event);
-      }
-      if (el.tagName === 'ADDRESS') {
-        // Like the home page: only the street line is a link.
-        mapLink(el.querySelector('span'));
-        root.appendChild(el);
-        event = null;
-      } else if (event) {
-        event.appendChild(el);
-      }
-    });
-    page.prepend(root);
   }
 
-  // Capture phase, so this runs before the site's router handles the click.
+  // The Knot's router would render its own version of a page in place. Load
+  // ours instead. (The server redirects /us/<slug>/travel to /travel, and so
+  // on.) Capture phase, so this runs before the router handles the click.
   document.addEventListener('click', function (e) {
-    var link = e.target.closest && e.target.closest('a[href]');
-    if (!link) return;
-    if (link.dataset.zechScheduleLink) {
-      e.preventDefault();
-      e.stopPropagation();
-      var home = document.querySelector('[data-zech-home-link]');
-      var path = location.pathname.replace(/\/$/, '');
-      if (path === '' || (home && path === home.getAttribute('href'))) location.hash = 'schedule';
-      else location.assign('/#schedule');
-    } else if (location.hash === '#schedule') {
-      history.replaceState(history.state, '', location.pathname);
-      schedule();
-    }
+    var link = e.target.closest && e.target.closest('a[href^="/"]');
+    if (!link || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    e.stopPropagation();
+    location.assign(link.href);
   }, true);
-  window.addEventListener('hashchange', schedule);
-  window.addEventListener('popstate', schedule);
 
-  // A paragraph whose entire text is bold is a section heading.
-  function isHeading(p) {
-    var strong = p.querySelector('strong, b');
-    return !!strong && strong.textContent.trim() !== '' &&
-      strong.textContent.trim() === p.textContent.trim();
-  }
-
-  // Page content kept in `<!--zech:<name> ...-->` HTML comments above this
-  // script.
-  function readContent(name) {
-    var marker = 'zech:' + name;
-    var it = document.createNodeIterator(document.body, NodeFilter.SHOW_COMMENT);
-    for (var node; (node = it.nextNode());) {
-      var data = node.data.trim();
-      if (data.indexOf(marker) === 0) return data.slice(marker.length);
-    }
-    return '';
-  }
-  var travelContent = readContent('travel-content');
-  var qaContent = readContent('qa-content');
-  var scheduleContent = readContent('schedule-content');
-
-  // Replace the Q + A items with qaContent. Each new item is a clone of the
-  // first original, so it keeps the site's (hashed) styling classes; the
-  // originals stay in place for React and are hidden by CSS.
-  function buildQA() {
-    var first = document.querySelector('.QuestionItem:not([data-zech-qa])');
-    if (!qaContent || !first || document.querySelector('[data-zech-qa]')) return;
-    var parsed = document.createElement('div');
-    parsed.innerHTML = qaContent;
-    parsed.querySelectorAll('h4').forEach(function (q) {
-      var answer = q.nextElementSibling;
-      var item = first.cloneNode(true);
-      item.dataset.zechQa = 'true';
-      item.removeAttribute('data-testid');
-      item.querySelector('h4').textContent = q.textContent;
-      item.lastElementChild.innerHTML = answer ? answer.innerHTML : '';
-      first.before(item);
+  // The RSVP app links back to the couple's pages on theknot.com: from the X
+  // when it runs on localhost, and from the buttons shown after a reply. Load
+  // our pages instead. The app navigates from script, so there is no link to
+  // rewrite. Browsers without the Navigation API still go to The Knot.
+  if (window.navigation) {
+    window.navigation.addEventListener('navigate', function (e) {
+      var url = new URL(e.destination.url);
+      if (url.hostname !== 'www.theknot.com' || !e.cancelable ||
+          url.pathname.indexOf('/us/anne-nguyen-and-david-zech-2027-06-05') !== 0) return;
+      e.preventDefault();
+      location.assign(url.pathname); // the server redirects it to our page
     });
   }
 
-  // Replace a Travel-page paragraph block with travelContent, laid out as an
-  // intro plus sections split at each bold heading line. The first section is
-  // laid out beside the page's first photo (the map), which becomes a link to
-  // the first Google Maps link in the content. React owns the original nodes,
-  // so we leave them in place (hidden by CSS) and append our own.
-  function buildTravel(block) {
-    if (!travelContent || block.querySelector(':scope > .zech-travel')) return;
-    var parsed = document.createElement('div');
-    parsed.innerHTML = travelContent;
-    var paragraphs = [].filter.call(parsed.children, function (el) {
-      return el.tagName === 'P' && el.textContent.trim() !== '';
-    });
-
-    var root = document.createElement('div');
-    root.className = 'zech-travel';
-    var body = document.createElement('div');
-    body.className = 'zech-travel-intro';
-    paragraphs.forEach(function (p) {
-      if (isHeading(p)) {
-        var section = document.createElement('section');
-        section.className = 'zech-travel-section';
-        var h3 = document.createElement('h3');
-        h3.textContent = p.textContent.trim();
-        body = document.createElement('div');
-        body.className = 'zech-travel-body';
-        var text = document.createElement('div');
-        text.append(h3, body);
-        section.appendChild(text);
-        root.appendChild(section);
-      } else {
-        if (!body.parentNode) root.appendChild(body);
-        body.appendChild(p);
-      }
-    });
-
-    // Feature the first section beside the map photo.
-    var first = root.querySelector('.zech-travel-section');
-    var photo = block.parentElement && block.parentElement.querySelector('.PhotoItem');
-    var img = photo && photo.querySelector('img');
-    if (first && img) {
-      first.classList.add('zech-travel-feature');
-      var mapsLink = root.querySelector('a[href*="google.com/maps"], a[href*="goo.gl/maps"], a[href*="maps.app.goo.gl"]');
-      var map = document.createElement(mapsLink ? 'a' : 'div');
-      map.className = 'zech-travel-map';
-      if (mapsLink) {
-        map.href = mapsLink.href;
-        map.target = '_blank';
-        map.rel = 'noopener noreferrer';
-      }
-      var mapImg = document.createElement('img');
-      mapImg.src = img.currentSrc || img.src;
-      mapImg.alt = 'Map to the venue';
-      map.appendChild(mapImg);
-      first.appendChild(map);
-      // React sets no inline style on PhotoItem, so this sticks (until the
-      // cleanup in applyPatches() restores it on other pages).
-      photo.style.display = 'none';
-      photo.dataset.zechHidden = 'true';
-    }
-
-    block.appendChild(root);
-  }
-
-  // Coalesce bursts of mutations into a single patch run per frame. This keeps
-  // the permanent observer cheap and avoids re-entrancy from our own DOM edits.
+  // Coalesce bursts of mutations into a single patch run per frame. The
+  // observer stays connected so patches reapply whenever React re-renders.
   var scheduled = false;
   function schedule() {
     if (scheduled) return;
@@ -564,13 +98,7 @@
       applyPatches();
     });
   }
-
-  // Run once immediately in case some content is already in the DOM.
   applyPatches();
-
-  // Re-run whenever React/Next.js mutates the DOM. The observer stays connected
-  // for the lifetime of the page so patches reapply across client-side
-  // navigations (e.g. clicking in-page anchor links, which re-render content).
   new MutationObserver(schedule).observe(document.documentElement, {
     childList: true,
     subtree: true,

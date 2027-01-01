@@ -1,0 +1,59 @@
+{{define "head"}}
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Anne &amp; David's Wedding</title>
+<meta name="description" content="Anne &amp; David are getting married on June 5, 2027 in Walnut Grove, California.">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#f3ede6">
+<link rel="icon" type="image/x-icon" href="{{asset "img/favicon.ico"}}">
+<link rel="preload" href="/static/fonts/eb-garamond.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/static/fonts/gilda-display.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{asset "css/site.css"}}">
+{{end}}
+
+{{define "nav-links"}}<ul>
+  {{- $current := .Path}}
+  {{- range .Nav}}
+  <li><a href="{{.Path}}"{{if eq .Path $current}} aria-current="page"{{end}}><span class="nav-label">{{.Label}}</span></a></li>
+  {{- end}}
+</ul>{{end}}
+
+{{define "layout"}}<!DOCTYPE html>
+<html lang="en">
+<head>{{template "head" .}}</head>
+<body>
+<div class="backdrop"></div>
+<div class="page">
+  <header>
+    <div class="mobile-bar">
+      <button class="menu-button" aria-label="Menu" aria-expanded="false" aria-controls="mobile-menu">
+        <span class="menu-icon"><span></span><span></span><span></span><span></span></span>
+      </button>
+      <nav class="mobile-menu" id="mobile-menu" aria-label="Menu">{{template "nav-links" .}}</nav>
+      <div class="mobile-title">{{.MobileTitle}}</div>
+    </div>
+    <div class="masthead">
+      <picture class="flowers">
+        <source media="(min-width: 768px)" sizes="100vw" srcset="{{srcset "desktop"}}">
+        <img alt="" sizes="100vw" srcset="{{srcset "mobile"}}" src="{{asset "img/flowers-mobile-768.webp"}}" fetchpriority="high">
+      </picture>
+      <h1 class="names">Anne &amp; David</h1>
+    </div>
+    <nav class="desktop-nav" aria-label="Pages">{{template "nav-links" .}}</nav>
+  </header>
+  <main class="content">
+{{template "content" .}}
+  </main>
+  {{if .FootNav}}<nav class="foot-nav" aria-label="More pages">{{template "nav-links" .}}</nav>{{end}}
+  <footer class="site-footer"><div class="diamond"></div></footer>
+</div>
+<script>
+  document.querySelector('.menu-button').addEventListener('click', function () {
+    this.setAttribute('aria-expanded', this.getAttribute('aria-expanded') !== 'true');
+  });
+</script>
+</body>
+</html>
+{{end}}
+
+{{define "map-link"}}<a class="map-link" href="https://www.google.com/maps/search/?api=1&amp;query=Grand%20Island%20Mansion%2C%2013415%20Grand%20Island%20Road%2C%20Walnut%20Grove%2C%20CA%2095690" target="_blank" rel="noopener noreferrer">13415 Grand Island Road, Walnut Grove, CA, 95690</a>{{end}}
