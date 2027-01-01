@@ -25,6 +25,17 @@
 </style>
 <script>
 (function () {
+  // On a domain that isn't The Knot's, the RSVP app looks the wedding up by
+  // domain. The Knot doesn't know this one, so it sent guests to a 404 page. Its
+  // test is hostname.endsWith('xogrp.com') and the like, so make that pass for
+  // our hostname: the app then finds the wedding by the slug in the URL. It
+  // also passes on localhost, so this can only go wrong on the real domain.
+  var endsWith = String.prototype.endsWith;
+  String.prototype.endsWith = function (suffix) {
+    return endsWith.apply(this, arguments) ||
+      (suffix === 'xogrp.com' && String(this) === location.hostname);
+  };
+
   // Must be idempotent: it runs on every batch of DOM mutations.
   function applyPatches() {
     if (document.title !== "Anne & David's Wedding") {
@@ -74,7 +85,7 @@
   }, true);
 
   // The RSVP app links back to the couple's pages on theknot.com: from the X
-  // when it runs on localhost, and from the buttons shown after a reply. Load
+  // and from the buttons shown after a reply. Load
   // our pages instead. The app navigates from script, so there is no link to
   // rewrite. Browsers without the Navigation API still go to The Knot.
   if (window.navigation) {

@@ -64,6 +64,10 @@ curl -s -b "wws-pin=Europe" http://localhost:8080/travel
 - `/registry` is served at that path. `/rsvp` redirects to
   `/us/<slug>/rsvp`, because The Knot's RSVP app reads the slug from the URL
   and sends visitors to a 404 without it.
+- The RSVP app also behaves differently on domains it doesn't know: it looks the
+  wedding up by domain and sends visitors to a 404. `patch.html` works around
+  this. Localhost never shows the problem, so after changing anything about
+  RSVP, check it on https://zech.wedding.
 - Other `/us/<slug>/...` paths redirect to the native pages. The Knot's own
   navigation links use them, as do old bookmarks.
 - They are React apps. Content in the HTML response can be rewritten in

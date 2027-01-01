@@ -28,6 +28,17 @@ test('a Schedule link is added once, even when the page redraws', async ({ page 
   await expect(page).toHaveURL('/schedule');
 });
 
+test('the RSVP app takes our hostname for one of its own', async ({ page }) => {
+  const result = await page.evaluate(() => [
+    location.hostname.endsWith('xogrp.com'),
+    location.hostname.endsWith('.theknot.com'),
+    'example.com'.endsWith('xogrp.com'),
+    'example.com'.endsWith('.com'),
+    'example.com'.endsWith('example', 7)
+  ]);
+  expect(result).toEqual([true, false, false, true, true]);
+});
+
 test("links load our page rather than The Knot's router", async ({ page }) => {
   await page.getByRole('link', { name: 'Travel' }).click();
   await expect(page).toHaveURL('/travel');
