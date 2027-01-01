@@ -5,6 +5,7 @@ package main
 
 import (
 	"bytes"
+	"cmp"
 	"crypto/sha256"
 	"embed"
 	"encoding/hex"
@@ -67,6 +68,7 @@ func port() string {
 func newHandler() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("/static/", serveStatic)
+	mux.HandleFunc("/version", serveVersion)
 
 	knot := newKnotProxy()
 	mux.Handle("/registry", requirePassword(knot))
@@ -98,6 +100,14 @@ func newHandler() http.Handler {
 		redirectToPage(w, r, r.URL.Path)
 	})
 	return mux
+}
+
+// serveVersion says which commit is running, from $COMMIT_HASH, which App
+// Platform sets.
+func serveVersion(w http.ResponseWriter, _ *http.Request) {
+	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+	w.Header().Set("Cache-Control", "no-store")
+	fmt.Fprintln(w, cmp.Or(os.Getenv("COMMIT_HASH"), "dev"))
 }
 
 // redirectToPage redirects to the page at path, ignoring case and a trailing

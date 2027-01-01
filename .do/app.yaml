@@ -10,6 +10,10 @@ services:
     instance_size_slug: basic-xxs
     instance_count: 1
     http_port: 8080
+    envs:
+      - key: COMMIT_HASH
+        value: ${_self.COMMIT_HASH}
+        scope: RUN_TIME
     health_check:
       http_path: /
     routes:

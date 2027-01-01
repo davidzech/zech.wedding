@@ -77,3 +77,14 @@ func TestRedirects(t *testing.T) {
 		}
 	}
 }
+
+func TestVersion(t *testing.T) {
+	for hash, want := range map[string]string{"": "dev\n", "abc123": "abc123\n"} {
+		t.Setenv("COMMIT_HASH", hash)
+		// No password, so that anything can check what is deployed.
+		w := request("GET", "/version", "", "")
+		if w.Body.String() != want || w.Header().Get("Cache-Control") != "no-store" {
+			t.Errorf("COMMIT_HASH=%q: got %q %v", hash, w.Body, w.Header())
+		}
+	}
+}

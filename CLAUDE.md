@@ -88,8 +88,10 @@ curl -s -b "wws-pin=Europe" http://localhost:8080/travel
 
 ## Deployment
 
-DigitalOcean App Platform, configured by `.do/app.yaml` (builds from the
-`Dockerfile`, deploys on push to `main`, binds the `zech.wedding` apex domain,
-TLS auto-provisioned). It sets `$PORT` and health-checks `/`. The
-`distroless/static` runtime image includes CA certs, which the proxy needs for
-its outbound HTTPS calls to The Knot.
+DigitalOcean App Platform builds from the `Dockerfile`, deploys on push to
+`main`, and serves the `zech.wedding` apex domain with auto-provisioned TLS. It
+sets `$PORT`. `.do/app.yaml` is not re-read on push, and the live app's settings
+have drifted from it (it has no health check, for one), so a settings change has
+to be applied to the app itself. `/version` returns the deployed commit, from
+`$COMMIT_HASH`. The `distroless/static` runtime image includes CA certs, which
+the proxy needs for its outbound HTTPS calls to The Knot.
