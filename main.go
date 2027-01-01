@@ -15,6 +15,7 @@ import (
 	"net/http"
 	"os"
 	"strings"
+	"time"
 )
 
 // The guest password. The cookie name and value are the ones The Knot uses, so
@@ -50,6 +51,7 @@ var pages = []page{
 }
 
 func main() {
+	go watchRSVP(10 * time.Minute)
 	addr := ":" + port()
 	log.Printf("Listening on %s", addr)
 	log.Fatal(http.ListenAndServe(addr, newHandler()))
@@ -78,8 +80,9 @@ func newHandler() http.Handler {
 
 	// The RSVP app reads the wedding's slug from the URL and gives up without
 	// it, so that page has to keep its path from The Knot.
-	mux.Handle("/rsvp", http.RedirectHandler(knotPath+"/rsvp", http.StatusFound))
-	mux.Handle(knotPath+"/rsvp", requirePassword(knot))
+	mux.Handle(rsvpScript, newRSVPProxy())
+	mux.Handle("/rsvp", rsvpFallback(http.RedirectHandler(knotPath+"/rsvp", http.StatusFound)))
+	mux.Handle(knotPath+"/rsvp", rsvpFallback(requirePassword(knot)))
 
 	// The site used to use The Knot's own paths, such as /us/<slug>/travel.
 	// Its proxied pages also still link to them.

@@ -43,7 +43,7 @@ that the patches still match The Knot's real pages: check those by hand.
 - `templates/layout.html`: shared `<head>`, header, navigation, and footer.
   Each page file defines a `content` block.
 - `static/css/site.css`: all native styles.
-- `proxy.go`, `patch.html`: the proxied pages.
+- `proxy.go`, `rsvp.go`, `patch.html`: the proxied pages.
 
 Reference files in templates with `{{asset "img/x.png"}}`, which adds a content
 hash so browsers can cache them forever.
@@ -64,6 +64,15 @@ curl -s -b "wws-pin=Europe" http://localhost:8080/travel
 - `/registry` is served at that path. `/rsvp` redirects to
   `/us/<slug>/rsvp`, because The Knot's RSVP app reads the slug from the URL
   and sends visitors to a 404 without it.
+- The RSVP app finds the wedding by the URL's slug only on The Knot's domains
+  and `localhost`. Elsewhere it looks the domain up and 404s. `rsvp.go` serves
+  the app's script with that check changed, and `patch.html` loads it from
+  there. **`localhost` does not show this**: test RSVP under another name, e.g.
+  Chrome's `--host-resolver-rules="MAP zech.wedding 127.0.0.1"`.
+- If that check disappears from The Knot's script, the server redirects RSVP to
+  theknot.com until it returns (`checkRSVP`, every 10 minutes). The Monitor
+  workflow loads RSVP on the live site every six hours and opens an issue if it
+  fails.
 - Other `/us/<slug>/...` paths redirect to the native pages. The Knot's own
   navigation links use them, as do old bookmarks.
 - They are React apps. Content in the HTML response can be rewritten in

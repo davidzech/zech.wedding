@@ -20,6 +20,14 @@ const knotPage = `<!DOCTYPE html>
 <button id="redraw">Redraw</button>
 <footer>The Knot footer</footer>
 <script>
+  // As on The Knot, the RSVP app is added to <body> by a later script.
+  if (location.pathname.endsWith('/rsvp')) {
+    addEventListener('DOMContentLoaded', function () {
+      var app = document.createElement('script');
+      app.src = 'https://rsvp.xogrp.com/static/js/main.js?v=1';
+      document.body.appendChild(app);
+    });
+  }
   var links = '<ul><li><a href="SLUG"><span>Home</span></a></li>' +
     '<li><a href="SLUG/travel"><span>Travel</span></a></li></ul>';
   document.getElementById('nav').innerHTML = links;
@@ -32,6 +40,23 @@ const knotPage = `<!DOCTYPE html>
   };
 </script>
 </body></html>`
+
+// rsvpApp stands in for the RSVP app: it picks how to look up the wedding the
+// way the real one does, and reports which it chose.
+const rsvpApp = `function Do() { return true; } // "not one of The Knot's domains"
+var t = {};
+do { if (!Do(window.location.hostname)){t.next=11;break} } while (0);
+document.body.setAttribute('data-lookup', t.next === 11 ? 'by slug' : 'by domain');`
+
+// useFakeRSVP is useFakeKnot for the server the RSVP app comes from.
+func useFakeRSVP(t *testing.T, h http.HandlerFunc) {
+	t.Helper()
+	server := httptest.NewServer(h)
+	t.Cleanup(server.Close)
+	old := rsvpOrigin
+	rsvpOrigin = server.URL
+	t.Cleanup(func() { rsvpOrigin = old })
+}
 
 // useFakeKnot points the proxy at a local server for the length of a test.
 func useFakeKnot(t *testing.T, h http.HandlerFunc) {
@@ -61,6 +86,10 @@ func TestBrowser(t *testing.T) {
 	useFakeKnot(t, func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		io.WriteString(w, strings.ReplaceAll(knotPage, "SLUG", knotPath))
+	})
+	useFakeRSVP(t, func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/javascript")
+		io.WriteString(w, rsvpApp)
 	})
 	site := httptest.NewServer(newHandler())
 	defer site.Close()
